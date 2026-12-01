@@ -1,6 +1,6 @@
 @extends('layouts.blank')
 
-@section('title', 'Login & Registrasi')
+@section('title', 'Masuk')
 
 @section('additional-css')
 <style>
@@ -125,6 +125,20 @@
         color: #4A7AA7;
         text-decoration: underline;
     }
+    .notice {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    .notice-success { color: #2F855A; }
+    .notice-error { color: #C53030; }
+    .remember {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 10px;
+    }
 </style>
 @endsection
 
@@ -135,19 +149,31 @@
             <h2>Masuk</h2>
             <p>Silakan masuk ke akun Anda</p>
         </div>
+        @if(session('success'))
+            <div class="notice notice-success">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="notice notice-error">
+                @foreach($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
         <form action="{{ route('login') }}" method="POST">
             @csrf
             <div class="form-group">
-                <label for="identifier">Username/Email</label>
-                <input type="text" id="identifier" name="identifier" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required>
             </div>
+            <label class="remember"><input type="checkbox" name="remember" value="1"> Ingat saya</label>
             <button type="submit" class="btn">Masuk</button>
         </form>
         <div class="toggle-form">
+            <p>Belum punya akun? <a class="toggle-link" href="{{ route('register') }}">Daftar</a></p>
             <a class="toggle-link" href="{{ route('home') }}">Kembali ke beranda</a>
         </div>
     </div>

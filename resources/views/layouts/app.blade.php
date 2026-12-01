@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'VolunteerAction.id - Platform Aksi Sukarela Indonesia')</title>
     
     <!-- Bootstrap CSS -->
@@ -44,9 +45,9 @@
                         <a class="nav-link" href="{{ route('home') }}#kontak">Kontak</a>
                     </li>
 
-                    @if(session('user_name') && session('user_email'))
+                    @auth
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle p-0" href="#" id="navbarProfile" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="background: none;">
+                            <a class="nav-link dropdown-toggle p-0 d-flex align-items-center gap-1" href="#" id="navbarProfile" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun" style="background: none;">
                                 <span class="profile-icon bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
                                     <i class="fas fa-user" style="font-size:22px;"></i>
                                 </span>
@@ -54,13 +55,19 @@
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarProfile">
                                 <li>
                                     <span class="dropdown-item-text text-center">
-                                        <strong>{{ session('user_name') }}</strong><br>
-                                        <small>{{ session('user_email') }}</small>
+                                        <strong>{{ auth()->user()->name }}</strong><br>
+                                        <small>{{ auth()->user()->email }}</small>
                                     </span>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ route('activities') }}">Aktivitas Saya</a></li>
+                                <li><a class="dropdown-item" href="{{ route('events.create') }}">Buat Event</a></li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('logout') }}">Logout</a>
+                                    <form action="{{ route('logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item">Logout</button>
+                                    </form>
                                 </li>
                             </ul>
                         </li>
@@ -70,7 +77,7 @@
                                 <i class="fas fa-sign-in-alt me-1"></i>Login
                             </a>
                         </li>
-                    @endif
+                    @endauth
                 </ul>
             </div>
         </div>
@@ -78,6 +85,16 @@
 
     <!-- Main Content -->
     <main>
+        @foreach(['success' => 'success', 'error' => 'danger'] as $kunci => $warna)
+            @if(session($kunci))
+                <div class="alert alert-{{ $warna }} alert-dismissible fade show position-fixed start-50 translate-middle-x shadow"
+                     role="alert" style="top: 100px; z-index: 1050; width: min(92vw, 520px);">
+                    {{ session($kunci) }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+        @endforeach
+
         @yield('content')
     </main>
 
@@ -134,6 +151,7 @@
                     e.preventDefault();
                     
                     const targetId = this.getAttribute('href');
+                    if (targetId.length < 2) return;
                     const target = document.querySelector(targetId);
                     
                     if (target) {
@@ -163,5 +181,6 @@
     </script>
     
     @yield('additional-js')
+    @stack('scripts')
 </body>
 </html>

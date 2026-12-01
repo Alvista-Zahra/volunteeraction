@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventParticipationController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,38 +21,34 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/event', [EventController::class, 'index'])->name('events');
 Route::get('/register/{event_id}', [EventController::class, 'register'])->name('event.register');
 
+// Hanya untuk yang belum login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
 
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
-
-// Tambahkan ini untuk menangani POST login (dummy, tanpa autentikasi)
-Route::post('/login', function (\Illuminate\Http\Request $request) {
-    session([
-        'user_name' => $request->input('identifier'),
-        'user_email' => $request->input('identifier') // atau ambil dari database jika ada
-    ]);
-    return redirect()->route('home');
+    Route::get('/daftar', [UserController::class, 'create'])->name('register');
+    Route::post('/daftar', [UserController::class, 'store'])->name('register.store');
 });
 
-Route::get('/logout', function () {
-    session()->forget(['user_name', 'user_email']);
-    return redirect()->route('home');
-})->name('logout');
+// Harus login
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/aktivitas', [HomeController::class, 'activities'])->name('activities');
 
-Route::get('/daftar', function () {
-    return view('auth.register');
-})->name('register');
+    // Kelola event
+    Route::get('/event/buat', [EventController::class, 'create'])->name('events.create');
+    Route::post('/event', [EventController::class, 'store'])->name('events.store');
+    Route::get('/event/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
+    Route::put('/event/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('/event/{event}', [EventController::class, 'destroy'])->name('events.destroy');
+
+    // Ikut dan suka event
+    Route::post('/register/{event}', [EventParticipationController::class, 'join'])->name('event.join');
+    Route::delete('/register/{event}', [EventParticipationController::class, 'cancel'])->name('event.cancel');
+    Route::post('/event/{event}/suka', [EventParticipationController::class, 'like'])->name('event.like');
+});
 
 // Static Pages
-Route::get('/tentang', function () {
-    return view('pages.about');
-})->name('about');
-
-Route::get('/program', function () {
-    return view('pages.programs');
-})->name('programs');
-
-Route::get('/kontak', function () {
-    return view('pages.contact');
-})->name('contact');
+Route::view('/tentang', 'pages.about')->name('about');
+Route::view('/program', 'pages.programs')->name('programs');
+Route::view('/kontak', 'pages.contact')->name('contact');

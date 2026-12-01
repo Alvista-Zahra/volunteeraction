@@ -10,7 +10,7 @@
                 <div class="col-lg-6 hero-content animate-fade-in">
                     <h1>Bersama Membangun Indonesia Melalui Aksi Nyata</h1>
                     <p>Platform digital yang menghubungkan para relawan dengan berbagai kegiatan sosial dan kemanusiaan di seluruh Indonesia</p>
-                    <a class="btn btn-hero" href="#events" onclick="showLoginAlert()">
+                    <a class="btn btn-hero" href="#events" @guest onclick="showLoginAlert()" @endguest>
                         <i class="fas fa-rocket me-2"></i>Mulai Bervolunteer
                     </a>
                 </div>
@@ -71,13 +71,13 @@
                 <div class="col-lg-3 col-md-6">
                     <div class="stat-item">
                         <span class="stat-number">{{ number_format($statistics['userCount']) }}</span>
-                        <div class="stat-label">Volunteer Aktif</div>
+                        <div class="stat-label">Relawan Terdaftar</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <div class="stat-item">
                         <span class="stat-number">{{ number_format($statistics['organizerCount']) }}</span>
-                        <div class="stat-label">Organisasi Partner</div>
+                        <div class="stat-label">Penyelenggara</div>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -159,43 +159,16 @@
             <!-- Events Grid -->
             <div class="row g-4 mb-5">
                 @forelse($events as $event)
-                    <div class="col-lg-3 col-md-6">
-                        <div class="event-card" data-category="event">
-                            <div class="event-image">
-                                <img src="{{ $event['gambar'] }}" alt="{{ $event['nama_event'] }}" class="img-fluid">
-                                <div class="event-badge event-badge-red">Event</div>
-                                <div class="like-btn">
-                                    <i class="far fa-heart"></i>
-                                </div>
-                            </div>
-                            <div class="event-content">
-                                <h5 class="event-title">
-                                    <a style="color: #2C5282; text-decoration: none;" href="{{ route('event.register', ['event_id' => $event['event_id']]) }}">
-                                        {{ $event['nama_event'] }}
-                                    </a>
-                                </h5>
-                                <p class="event-organizer">{{ $event['nama_organizer'] }}</p>
-                                <div class="event-tag">
-                                    <span class="tag-label">{{ $event['nama_kategori'] }}</span>
-                                </div>
-                                <div class="event-details">
-                                    <div class="event-detail-item">
-                                        <i class="fas fa-calendar-alt"></i>
-                                        <span>{{ $event['tanggal'] }}</span>
-                                    </div>
-                                    <div class="event-detail-item">
-                                        <i class="fas fa-map-marker-alt"></i>
-                                        <span>{{ $event['lokasi'] }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    @include('partials.event-card')
                 @empty
                     <div class="col-12 text-center">
                         <p class="text-muted">Tidak ada event yang tersedia saat ini.</p>
                     </div>
                 @endforelse
+            </div>
+
+            <div class="text-center">
+                <a href="{{ route('events') }}" class="btn-view-more">Lihat semua event</a>
             </div>
 
         </div>
@@ -204,56 +177,6 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const targetId = this.getAttribute('href');
-                if (targetId.length > 1 && document.querySelector(targetId)) {
-                    e.preventDefault();
-                    const target = document.querySelector(targetId);
-                    // Ambil tinggi navbar yang fixed
-                    const navbar = document.querySelector('.navbar');
-                    const navbarHeight = navbar ? navbar.offsetHeight : 0;
-                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-
-        // Navbar background change on scroll
-        window.addEventListener('scroll', function() {
-            const navbar = document.querySelector('.navbar');
-            if (window.scrollY > 50) {
-                navbar.style.background = 'linear-gradient(135deg, rgba(107, 163, 229, 0.95) 0%, rgba(168, 208, 240, 0.95) 100%)';
-                navbar.style.backdropFilter = 'blur(10px)';
-            } else {
-                navbar.style.background = 'linear-gradient(135deg, var(--primary-blue) 0%, var(--soft-blue) 100%)';
-                navbar.style.backdropFilter = 'none';
-            }
-        });
-
-        // Like button functionality
-        const likeBtns = document.querySelectorAll('.like-btn');
-        likeBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                const icon = this.querySelector('i');
-                if (icon.classList.contains('far')) {
-                    icon.classList.remove('far');
-                    icon.classList.add('fas');
-                    this.classList.add('liked');
-                } else {
-                    icon.classList.remove('fas');
-                    icon.classList.add('far');
-                    this.classList.remove('liked');
-                }
-            });
-        });
-    });
-
     function showLoginAlert() {
         alert('Silakan login terlebih dahulu untuk mulai bervolunteer.');
         window.location.href = "{{ route('login') }}";

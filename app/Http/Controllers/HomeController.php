@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -11,51 +13,14 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $events = [
-            [
-                'event_id' => 1,
-                'nama_event' => 'Bakti Sosial untuk Anak Yatim',
-                'nama_organizer' => 'Yayasan Peduli Sesama',
-                'nama_kategori' => 'Sosial',
-                'tanggal' => '2025-09-15',
-                'lokasi' => 'Jakarta Selatan',
-                'gambar' => 'https://dashofinsight.com/wp-content/uploads/2024/08/Bakti-Sosial-1-768x432.jpg',
-            ],
-            [
-                'event_id' => 2,
-                'nama_event' => 'Penanaman Pohon Mangrove',
-                'nama_organizer' => 'Green Earth Indonesia',
-                'nama_kategori' => 'Lingkungan',
-                'tanggal' => '2025-09-20',
-                'lokasi' => 'Pantai Ancol, Jakarta',
-                'gambar' => 'https://th.bing.com/th/id/R.24c866be4ad7a3712b9a8d0ec0315314?rik=qQMRnaSEr3u85g&riu=http%3a%2f%2fbackpackerjakarta.com%2fwp-content%2fuploads%2f2016%2f08%2fNew-Image2-8.jpg&ehk=HT1K3JZypd8iegA1qy9XkNHi5jlTsq2r596UA4Aq8ts%3d&risl=&pid=ImgRaw&r=0',
-            ],
-            [
-                'event_id' => 3,
-                'nama_event' => 'Donor Darah Massal',
-                'nama_organizer' => 'PMI Jakarta',
-                'nama_kategori' => 'Kesehatan',
-                'tanggal' => '2025-09-25',
-                'lokasi' => 'Mall Taman Anggrek',
-                'gambar' => 'https://ntb.bpk.go.id/wp-content/uploads/2022/01/DSC01356-scaled.jpg',
-            ],
-            [
-                'event_id' => 4,
-                'nama_event' => 'Mengajar Anak Desa',
-                'nama_organizer' => 'Komunitas Guru Muda',
-                'nama_kategori' => 'Pendidikan',
-                'tanggal' => '2025-09-28',
-                'lokasi' => 'Bandung Utara',
-                'gambar' => 'https://odesa.id/wp-content/uploads/2020/01/sekolah-samin-alam-bandung-utara-e1578197940285.jpg',
-            ],
-        ];
+        $events = Event::daftar()->limit(8)->get();
 
-        // Statistik dummy
+        // Statistik dihitung langsung dari database
         $statistics = [
-            'userCount' => 1200,
-            'organizerCount' => 35,
-            'eventCount' => 4,
-            'provincesReached' => 18,
+            'userCount' => User::doesntHave('eventDibuat')->count(),
+            'organizerCount' => User::has('eventDibuat')->count(),
+            'eventCount' => Event::count(),
+            'provincesReached' => Event::whereNotNull('provinsi')->distinct()->count('provinsi'),
         ];
 
         return view('pages.home', compact('events', 'statistics'));
@@ -64,16 +29,14 @@ class HomeController extends Controller
     /**
      * Display user activities page
      */
-    public function activities()
+    public function activities(Request $request)
     {
-        return view('pages.activities');
-    }
+        $user = $request->user();
 
-    /**
-     * Display admin dashboard
-     */
-    public function dashboard()
-    {
-        return view('admin.dashboard');
+        return view('pages.activities', [
+            'diikuti' => $user->eventDiikuti()->with(['kategori', 'organizer'])->orderBy('tanggal')->get(),
+            'dibuat' => $user->eventDibuat()->with('kategori')->withCount('peserta')->orderBy('tanggal')->get(),
+            'disukai' => $user->eventDisukai()->with(['kategori', 'organizer'])->orderBy('tanggal')->get(),
+        ]);
     }
 }
